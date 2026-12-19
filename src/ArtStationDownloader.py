@@ -26,11 +26,13 @@ def main(argv=None):
     if argv == ["--self-test"]:
         # Exercise the actual frozen libraries without a network request.
         from app import App
+        import ssl
+        import certifi
         from browser import Browser
         from core import Core
-        from media import asset_media
         from yt_dlp import YoutubeDL
 
+        ssl.create_default_context(cafile=certifi.where())
         window = App(__version__)
         window.editor.setPlainText("demo, demo")
         window.parse()

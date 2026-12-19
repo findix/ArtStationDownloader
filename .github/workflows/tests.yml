@@ -62,7 +62,6 @@ jobs:
           $exe = "dist\ArtStationDownloader-Windows-x64-Setup.exe"
           $p = Start-Process $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$dest`"" -PassThru -Wait
           if ($p.ExitCode) { throw "Installation failed" }
-          $env:QT_QPA_PLATFORM = 'offscreen'
           $p = Start-Process "$dest\ArtStationDownloader.exe" -ArgumentList '--self-test' -PassThru -Wait
           if ($p.ExitCode) { throw "Installed application failed its self-test" }
           Get-ChildItem dist -File | Format-Table Name,Length

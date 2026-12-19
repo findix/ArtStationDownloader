@@ -68,6 +68,31 @@ a.datas = [
     if not item[0].endswith(".qm")
     or Path(item[0]).stem.endswith(("_en", "_zh_CN", "_zh_TW"))
 ]
+if sys.platform == "win32":
+    # All widgets use QPainter's raster backend. Keep the native Windows
+    # platform and Schannel, but omit Qt's optional software OpenGL runtime.
+    omit = {"opengl32sw.dll", "qopensslbackend.dll"}
+    # Qt can pick up a second OpenSSL installation from the build machine.
+    # Keep the exact DLL pair imported by CPython's HTTPS and hashing modules.
+    binaries = {Path(dest).name.lower(): src for dest, src, _ in a.binaries}
+    if {
+        "libssl-3.dll",
+        "libcrypto-3.dll",
+        "_ssl.pyd",
+        "_hashlib.pyd",
+    } <= binaries.keys():
+        imports = b"".join(
+            Path(binaries[key]).read_bytes().lower()
+            for key in ("_ssl.pyd", "_hashlib.pyd")
+        )
+        if (
+            b"libssl-3.dll" in imports
+            and b"libcrypto-3.dll" in imports
+            and b"-3-x64.dll" not in imports
+        ):
+            omit.update({"libssl-3-x64.dll", "libcrypto-3-x64.dll"})
+    a.binaries = [item for item in a.binaries if Path(item[0]).name.lower() not in omit]
+
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
