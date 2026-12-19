@@ -18,7 +18,7 @@ Save images, videos and Marmoset files from public ArtStation portfolios. Only d
 
 No Python installation is required. Extract the entire portable ZIP before opening the EXE. On macOS, check **About This Mac** for your chip, then open the DMG and drag the app to Applications.
 
-These builds have no commercial signing certificate or Apple notarization. Your system may display a warning. Download from this repository and verify the [SHA-256 checksums](https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt).
+Both v0.4.0 macOS downloads are signed with the Developer ID of Shanghai FantaBlade Network Technology Co., Ltd. and notarized by Apple. If you downloaded an earlier, unnotarized copy of v0.4.0, download the DMG again. The Windows builds remain unsigned and may trigger a warning. Verify the [SHA-256 checksums](https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt).
 
 ## Run from source
 
@@ -82,7 +82,9 @@ python src/ArtStationDownloader.py --help
 ## Troubleshooting
 
 - **403** — Enable **Browser mode** or pass `--browser`. Install Chrome, Edge or Chromium. If the site still denies access, try again later. Browser mode is for portfolio, project and player pages. Media transfers use separate requests.
-- **Timeout or connection refused** — Check the page in your browser, then verify proxy settings, firewall, system clock and certificates. For **429**, wait before trying again.
+- **Timeout (WinError 10060)** — Open the same public page in a browser on this computer. If it loads, compare your browser and app proxy settings.
+- **Connection refused (WinError 10061)** — Check that the proxy is running and that its address and port match. Clear and save the proxy field if you use the default network settings. The port below is an example.
+- **TLS errors** — Check your system clock, trusted certificates and proxy settings. For **429**, wait before trying again.
 - **Proxy** — Use **Proxy settings**, pass `--proxy http://127.0.0.1:7890` or edit `config.ini` in the working directory. CLI flags take precedence. The desktop app saves inputs and settings when changing language, saving the proxy or starting a batch. Proxy URLs are stored in plain text. Keep credentials private. The packaged macOS app uses `~/Library/Application Support/ArtStationDownloader/config.ini`.
 
 ```ini
@@ -100,6 +102,17 @@ python -m black --check src tests
 ```
 
 On Windows, install Inno Setup 6 and run `build.bat` for the installer and portable ZIP. On macOS, run `bash packaging/macos.sh` to create a DMG for the host architecture.
+
+macOS builds use ad hoc signing by default. To sign and notarize a DMG locally, install a [Developer ID Application certificate](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/) with its private key in Keychain. Run the first command once to store your notarization credentials.
+
+```sh
+xcrun notarytool store-credentials ArtStationDownloader
+bash packaging/macos.sh --release
+```
+
+If you have multiple signing identities, set `DEVELOPER_ID_SHA1` to the certificate fingerprint from `security find-identity -v -p codesigning`. Set `NOTARY_PROFILE` to use an existing Keychain profile. Release builds submit the DMG to Apple and replace the matching file in `dist/` only after notarization and verification succeed.
+
+To separate signing from notarization, run `bash packaging/macos.sh --sign-only` to write a signed image to `dist/pending-notarization/`. Run `bash packaging/notarize.sh path/to/file.dmg` to submit one image and staple the ticket in place. Generate release checksums after stapling. The packaging script can also take an existing `.app` path and re-sign it in place, so use a copy. When cross-signing, run the startup self-test separately on the target architecture.
 
 Issues and pull requests are welcome. Please include your version, operating system, a public example link and a log with any sensitive information removed.
 

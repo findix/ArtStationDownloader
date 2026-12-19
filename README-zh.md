@@ -18,7 +18,7 @@
 
 桌面版无需安装 Python。Windows 便携版请先完整解压，再运行文件夹中的 EXE。macOS 请打开 DMG，将应用拖入“应用程序”。可在“关于本机”中确认芯片类型。
 
-发布包未使用商业代码签名证书，macOS 版未经 Apple 公证，系统可能显示安全提示。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt)。
+v0.4.0 的两个 macOS 安装包均已使用 Developer ID 签名并通过 Apple 公证。签名方为 Shanghai FantaBlade Network Technology Co., Ltd.（开发者团队）。如果你下载的是早期未公证的 v0.4.0，请重新下载对应的 DMG。Windows 安装包仍未签名，系统可能显示安全提示。请核对 [SHA-256 校验值](https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt)。
 
 ## 从源码运行
 
@@ -82,7 +82,9 @@ python src/ArtStationDownloader.py --help
 ## 网络和代理
 
 - **403** 可尝试开启 **浏览器模式** 或添加 `--browser`。请安装 Chrome、Edge 或 Chromium。若站点仍拒绝访问，请稍后再试。浏览器模式只用于作品列表、详情和播放器等页面，媒体文件独立请求。
-- **超时或连接被拒绝** 请先确认浏览器可以访问目标页面，再检查代理端口、防火墙、系统时间和证书。**429** 表示访问过于频繁，请稍后再试。
+- **连接超时（WinError 10060）** 在同一台电脑的浏览器中打开报错的公开页面。若页面可以打开，检查应用与浏览器使用的代理是否一致。
+- **连接被拒绝（WinError 10061）** 检查代理服务是否运行、地址和端口是否正确。如果不需要单独指定代理，清空应用的代理地址并保存。下方的端口仅为示例。
+- **TLS 证书错误** 请检查系统时间、受信任的证书和代理设置。**429** 表示请求过于频繁，请稍后再试。
 - 可在界面的 **代理设置**、命令行的 `--proxy http://127.0.0.1:7890` 或工作目录的 `config.ini` 设置代理。命令行参数优先。切换语言、保存代理或开始下载时会保存当前输入和配置，代理地址以明文存储，请勿分享含凭据的配置文件。macOS 打包版配置位于 `~/Library/Application Support/ArtStationDownloader/config.ini`。
 
 ```ini
@@ -100,6 +102,17 @@ python -m black --check src tests
 ```
 
 Windows 需要 Inno Setup 6，运行 `build.bat` 生成安装程序和便携版 ZIP。macOS 运行 `bash packaging/macos.sh` 生成当前架构的 DMG。
+
+macOS 默认使用临时签名。要在本机签名并公证 DMG，先在钥匙串中安装带私钥的 [Developer ID Application 证书](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)，再按提示保存公证凭据。仅首次配置需要运行第一条命令。
+
+```sh
+xcrun notarytool store-credentials ArtStationDownloader
+bash packaging/macos.sh --release
+```
+
+有多个有效证书时，用 `DEVELOPER_ID_SHA1` 指定 `security find-identity -v -p codesigning` 列出的证书指纹。已有公证凭据时，可用 `NOTARY_PROFILE` 指定钥匙串中的配置名称。正式构建会将 DMG 提交给 Apple，公证和验证通过后才替换 `dist/` 中的同名文件。
+
+分步操作时，运行 `bash packaging/macos.sh --sign-only` 将签名后的镜像保存到 `dist/pending-notarization/`。用 `bash packaging/notarize.sh 路径/文件.dmg` 提交单个镜像并直接将公证票据附加到该文件。公证通过后再生成发布用的 SHA-256 校验值。打包脚本也接受现有的 `.app` 路径，会原地重签，请使用副本。跨架构签名时需在目标架构上另行运行启动自测。
 
 欢迎提交 Issue 和 PR。反馈时请附版本、操作系统、公开示例链接和脱敏日志。
 
