@@ -18,7 +18,9 @@ Save images, videos and Marmoset files from public ArtStation portfolios. Only d
 
 No Python installation is required. Extract the entire portable ZIP before opening the EXE. On macOS, check **About This Mac** for your chip, then open the DMG and drag the app to Applications.
 
-Both v0.4.0 macOS downloads are signed with the Developer ID of Shanghai FantaBlade Network Technology Co., Ltd. and notarized by Apple. If you downloaded an earlier, unnotarized copy of v0.4.0, download the DMG again. The Windows builds remain unsigned and may trigger a warning. Verify the [SHA-256 checksums](https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt).
+**Updated v0.4.0 packages** include the [network diagnostics fix](https://github.com/findix/ArtStationDownloader/commit/5ac2e95b81dd60cf43c498cc6a1216d546c42b9b) on both platforms. If you already have v0.4.0, compare its package checksum with the current list and download a fresh copy if it differs.
+
+Both macOS downloads are signed with the Developer ID of Shanghai FantaBlade Network Technology Co., Ltd. and notarized by Apple. The Windows builds remain unsigned and may trigger a warning. Verify the [SHA-256 checksums](https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt).
 
 ## Run from source
 

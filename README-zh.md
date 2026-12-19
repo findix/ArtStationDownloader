@@ -18,7 +18,9 @@
 
 桌面版无需安装 Python。Windows 便携版请先完整解压，再运行文件夹中的 EXE。macOS 请打开 DMG，将应用拖入“应用程序”。可在“关于本机”中确认芯片类型。
 
-v0.4.0 的两个 macOS 安装包均已使用 Developer ID 签名并通过 Apple 公证。签名方为 Shanghai FantaBlade Network Technology Co., Ltd.（开发者团队）。如果你下载的是早期未公证的 v0.4.0，请重新下载对应的 DMG。Windows 安装包仍未签名，系统可能显示安全提示。请核对 [SHA-256 校验值](https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt)。
+**v0.4.0 安装包已更新**。四个安装包都包含[网络错误提示修复](https://github.com/findix/ArtStationDownloader/commit/5ac2e95b81dd60cf43c498cc6a1216d546c42b9b)。如果此前已下载同版本，请核对下方校验值，文件不匹配时请重新下载。
+
+两个 macOS 安装包均由 Shanghai FantaBlade Network Technology Co., Ltd. 使用 Developer ID 签名并通过 Apple 公证。Windows 安装包未签名，系统可能显示安全提示。请核对 [SHA-256 校验值](https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt)。
 
 ## 从源码运行
 
