@@ -105,3 +105,4 @@ venv.bak/
 
 # Custom
 config.ini
+.DS_Store

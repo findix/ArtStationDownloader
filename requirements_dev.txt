@@ -1,2 +1,4 @@
-black==23.7.0
-pylint==2.17.5
+-r requirements.txt
+black>=24.3.0,<27
+pytest>=8,<10
+pyinstaller>=6.12,<7

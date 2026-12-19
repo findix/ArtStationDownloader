@@ -1,25 +1,55 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
-
-"""批量下载ArtStation图片
-
-Copyright 2018 Sean Feng(sean@fantablade.com)
-"""
-
-__version__ = "0.3.3"
-# $Source$
+"""ArtStation Downloader. Copyright 2018 Sean Feng."""
 
 import argparse
+from configparser import Error
+import sys
 
-from app import App
-from core import DownloadSorting
-from console import Console
+from options import DownloadSorting, TYPES
+from targets import lines
+
+__version__ = "0.4.0"
 
 
-def main():
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv:
+        try:
+            from app import App
+        except ImportError as exc:
+            raise SystemExit(
+                f"GUI unavailable ({exc}). Install PySide6-Essentials or use -u and -d."
+            ) from exc
+        App(version=__version__).run()
+        return 0
+
+    if argv == ["--self-test"]:
+        # Exercise the actual frozen libraries without a network request.
+        from app import App
+        from browser import Browser
+        from core import Core
+        from media import asset_media
+        from yt_dlp import YoutubeDL
+
+        window = App(__version__)
+        window.editor.setPlainText("demo, demo")
+        window.parse()
+        window.show()
+        window.qt.processEvents()
+        ok = window.queue.count() == 1 and window.primary.isEnabled()
+        window.close()
+        with YoutubeDL({"quiet": True}) as dl:
+            for site, url in (
+                ("Youtube", "https://www.youtube.com/watch?v=abc_xYz-012"),
+                ("Vimeo", "https://player.vimeo.com/video/12345678"),
+            ):
+                if not dl.get_info_extractor(site).suitable(url):
+                    return 1
+            return 0 if ok else 1
+
     parser = argparse.ArgumentParser(
         prog="ArtStationDownloader",
-        description="ArtStation Downloader is a lightweight tool to help you download images and videos from the ArtStation",
+        description="Download public ArtStation portfolio media. Run without arguments for the GUI.",
     )
     parser.add_argument(
         "--version", action="version", version="%(prog)s " + __version__
@@ -27,39 +57,55 @@ def main():
     parser.add_argument(
         "-u",
         "--username",
-        help="choose who's project you want to download, one or more",
-        nargs="*",
+        nargs="+",
+        help="Artists, projects or Marketplace product links",
     )
-    parser.add_argument("-d", "--directory", help="output directory")
-    parser.add_argument(
-        "-t",
-        "--type",
-        choices=["all", "image", "video"],
-        default="all",
-        help="what do you what to download, default is all",
-    )
+    parser.add_argument("-f", "--file", help="UTF-8 list of artists or links")
+    parser.add_argument("-d", "--directory", help="Output directory")
+    parser.add_argument("-t", "--type", choices=TYPES, default="all")
     parser.add_argument(
         "-s",
         "--sorting",
-        choices=[sorting.name for sorting in DownloadSorting],
-        default=DownloadSorting.TITLE_BASED.name,
-        help="download sorting",
+        choices=list(DownloadSorting.__members__),
+        default="TITLE_BASED",
     )
     parser.add_argument(
-        "-v", "--verbosity", action="count", help="increase output verbosity"
+        "--proxy", help="Override config.ini proxy, e.g. http://127.0.0.1:7890"
     )
-    args = parser.parse_args()
+    parser.add_argument(
+        "--browser",
+        action="store_true",
+        help="Load ArtStation pages in a temporary Chrome or Edge window",
+    )
+    parser.add_argument(
+        "-v",
+        "--verbosity",
+        action="count",
+        default=0,
+        help="Show diagnostic tracebacks on startup errors",
+    )
+    args = parser.parse_args(argv)
+    if not (args.username or args.file) or not args.directory:
+        parser.error("Supply -u or -f with -d")
+    try:
+        from core import Core
 
-    if args.username:
-        if args.directory:
-            console = Console()
-            console.download_by_usernames(args.username, args.directory, args.type, DownloadSorting[args.sorting])
-        else:
-            print("no output directory, please use -d or --directory option to set")
-    else:
-        app = App(version=__version__)
-        app.run()  # 进入主循环，程序运行
+        targets = args.username or []
+        if args.file:
+            targets.extend(lines(args.file))
+        core = Core(browser=args.browser, proxy=args.proxy)
+        core.root_path = args.directory
+        result = core.download_by_usernames(
+            targets, args.type, DownloadSorting[args.sorting]
+        )
+        return result.exit_code
+    except (OSError, UnicodeError, Error) as exc:
+        if args.verbosity:
+            raise
+        parser.error(str(exc))
+    except KeyboardInterrupt:
+        return 130
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

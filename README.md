@@ -4,42 +4,86 @@
 
 <h1 align="center">ArtStation Downloader</h1>
 
-[Homepage](https://findix.github.io/ArtStationDownloader/?lang=en) · [中文说明](./README-zh.md)
+[Homepage](https://findix.github.io/ArtStationDownloader/?lang=en) · [中文说明](./README-zh.md) · [Releases](https://github.com/findix/ArtStationDownloader/releases) · [Report an issue](https://github.com/findix/ArtStationDownloader/issues)
 
-ArtStation Downloader is a lightweight tool to help you download images and videos from the [ArtStation](https://www.artstation.com/)
+Save images, videos and Marmoset files from public ArtStation portfolios. Only download content you have permission to save.
 
-## Usage
+## Direct downloads
 
-### Getting started
+| Platform | Download |
+| --- | --- |
+| Windows 10 / 11 x64 | [Installer EXE](https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-Windows-x64-Setup.exe) · [Portable ZIP](https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-Windows-x64.zip) |
+| macOS 13+ · Apple silicon (M series) | [Apple silicon DMG](https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-macOS-arm64.dmg) |
+| macOS 13+ · Intel | [Intel DMG](https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-macOS-x64.dmg) |
 
-[Download here](https://github.com/findix/ArtStationDownloader/releases)
+No Python installation is required. Extract the entire portable ZIP before opening the EXE. On macOS, check **About This Mac** for your chip, then open the DMG and drag the app to Applications.
 
-### Download from ArtStation
+These builds have no commercial signing certificate or Apple notarization. Your system may display a warning. Download from this repository and verify the [SHA-256 checksums](https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt).
 
-Input the URL of the artist or just the username
+## Run from source
 
-just like
+Use Python 3.10 or newer. Python 3.12 is recommended. From the project directory, run
 
-`https://www.artstation.com/xrnothing` or `xrnothing`
+```sh
+python -m pip install -r requirements.txt
+python src/ArtStationDownloader.py
+```
 
-and click the Download button.
+The desktop app uses PySide6, included in the dependencies. For command-line use alone, install `requirements_cli.txt`. The language button in the upper right switches between English and Simplified Chinese.
 
-You can download more then one artists' whole works at one time.
+![Preview of the desktop download queue](./docs/desktop-en.png)
 
-Just input all the URL or usernames split with ','.
+1. Enter artist names, profile URLs or artwork URLs, separated by commas or new lines. Drop UTF-8 text files onto the input area or select **Import TXT** to append lists. Blank lines and comments starting with `#` are ignored.
+2. Review the queue. Duplicate entries are ignored automatically. Double-click an invalid entry to edit its line or choose **Keep valid** to clean up the list. Undo restores the original text.
+3. Choose a media type, destination and folder layout. The default location is `ArtStation` in your home directory.
+4. Select **Start download**. **Browser mode** opens a temporary Chrome or Edge window by default. Complete any site verification yourself within two minutes. Leave the window open during the batch. The app does not use your personal browser profile or export cookies.
 
-or you can create a txt file with These, one artist one line.
-(you can use python style comment, any text after # will be ignored, space charactor and empty line are also ignored)
+```text
+xrnothing
+https://www.artstation.com/artist_name/  # Artist profile
+https://www.artstation.com/artwork/PROJECT_ID
+```
 
-and click the Download txt button to select file.
+**Cancel download** stops new work. Requests in progress can take time to finish. **Retry unfinished** runs failed and cancelled entries again, skipping existing files with recognizable headers. Double-click a finished task to open its folder. Use **View log** to filter and copy errors. Check for private file paths before sharing logs.
 
-The combobox named Type means you can choose what resources are required. image only, video only or both
+| Shortcut | Action |
+| --- | --- |
+| Ctrl + Enter | Start download |
+| Ctrl + O | Import TXT |
+| Ctrl + L | View log |
+| Esc | Cancel download |
 
-The Path means the path of the download folder，just set it.
+On macOS, use ⌘ instead of Ctrl.
 
-### Proxy
+## Command line
 
-Set proxy config in config.ini like this(need restart app):
+```sh
+python src/ArtStationDownloader.py -u xrnothing other_artist -d ./ArtStation --browser
+python src/ArtStationDownloader.py -f artists.txt -t image -s USERNAME_BASED -d ./images --browser
+python src/ArtStationDownloader.py -u https://www.artstation.com/artwork/PROJECT_ID -t video -d ./videos --browser
+python src/ArtStationDownloader.py --help
+```
+
+- Combine `-u` and `-f` as needed. Supply an output directory with `-d`. Browser mode is opt-in on the command line.
+- `-t` accepts `all` (default), `image`, `video` or `mview`.
+- `-s` accepts `TITLE_BASED` (artist/project, default), `USERNAME_BASED` (artist) or `ALL_IN_ONE` (one folder).
+- Exit codes are `0` for success including existing files, `1` for errors or no matching media, `2` for argument or configuration errors and `130` for cancellation.
+
+## Supported media
+
+| Source | Behavior |
+| --- | --- |
+| Images | Tries 4K first, then the provided size on HTTP 403 or 404. Detects the file format from the content. |
+| Video | Supports direct MP4, WebM and MOV sources in ArtStation players and YouTube and Vimeo embeds. yt-dlp selects a high-quality MP4 for external videos. Install FFmpeg on PATH to combine separate video and audio streams. Some YouTube videos also require Deno. Providers may deny access or require sign-in. The app does not import account credentials. |
+| Marmoset | Saves public `.mview` files exposed by the viewer in their original format. |
+| Marketplace | Tries public previews on `/marketplace/p/ID/name` pages only. If a product redirects to an artist's store, check availability there. Purchased files are outside the scope of the app. |
+| Learning | Course videos are unsupported. Check the course page for official offline options and downloadable resources. See [ArtStation Terms, section 9](https://www.artstation.com/tos). |
+
+## Troubleshooting
+
+- **403** — Enable **Browser mode** or pass `--browser`. Install Chrome, Edge or Chromium. If the site still denies access, try again later. Browser mode is for portfolio, project and player pages. Media transfers use separate requests.
+- **Timeout or connection refused** — Check the page in your browser, then verify proxy settings, firewall, system clock and certificates. For **429**, wait before trying again.
+- **Proxy** — Use **Proxy settings**, pass `--proxy http://127.0.0.1:7890` or edit `config.ini` in the working directory. CLI flags take precedence. The desktop app saves inputs and settings when changing language, saving the proxy or starting a batch. Proxy URLs are stored in plain text. Keep credentials private. The packaged macOS app uses `~/Library/Application Support/ArtStationDownloader/config.ini`.
 
 ```ini
 [Proxy]
@@ -47,42 +91,16 @@ http = http://127.0.0.1:7890
 https = http://127.0.0.1:7890
 ```
 
-## Bugs and Feedback
+## Development
 
-For bugs, questions and discussions please use the [Github Issues](https://github.com/findix/ArtStationDownloader/issues).
+```sh
+python -m pip install -r requirements_dev.txt
+python -m pytest -q
+python -m black --check src tests
+```
 
-Pull requests are all welcome!
+On Windows, install Inno Setup 6 and run `build.bat` for the installer and portable ZIP. On macOS, run `bash packaging/macos.sh` to create a DMG for the host architecture.
 
-## Package
+Issues and pull requests are welcome. Please include your version, operating system, a public example link and a log with any sensitive information removed.
 
-Require Pyinstaller.
-
-Just execute `build.bat`
-
-## For macOS/Linux/Shell
-
-install dependencies py run `pip install -r requirements.txt` first
-
-just run `python ./src/ArtStationDownloader.py` in shell to run in GUI mode
-
-or
-
-run like this:
-
-`python ./src/ArtStationDownloader.py -u username_of_artist other_username or_more -d where/you/what` in shell
-
-try `python ./src/ArtStationDownloader.py --help` to get more usage
-
-## FAQ
-
-> ~~**Why I get a message says `[Error] [403 Forbidden] You are blocked by artstation`?**~~
-
-~~The ArtStation has a [CAPTCHA](https://en.wikipedia.org/wiki/CAPTCHA) system (by Cloudflare) which need you proof you are human otherwise forbid you. I haven't found a way solve this for now. If you have idea, please tell me.~~
-
-It seems solved by inspire of [samarthshrivas](https://github.com/findix/ArtStationDownloader/issues/24#issuecomment-1124734529)
-
-## LICENSE
-
-MIT License
-
-Copyright (c) 2018 Sean Feng
+[MIT License](./LICENSE) © 2018 Sean Feng

@@ -4,42 +4,86 @@
 
 <h1 align="center">ArtStation Downloader</h1>
 
-[项目主页](https://findix.github.io/ArtStationDownloader/?lang=zh) · [English](./README.md)
+[项目主页](https://findix.github.io/ArtStationDownloader/?lang=zh) · [English](./README.md) · [已发布版本](https://github.com/findix/ArtStationDownloader/releases) · [问题反馈](https://github.com/findix/ArtStationDownloader/issues)
 
-ArtStation Downloader 是一个帮助你批量从[ArtStation](https://www.artstation.com/)网站下载图片和视频的小工具
+批量保存 ArtStation 公开作品集中的图片、视频和 Marmoset 模型。请只下载你有权保存的内容。
 
-## 用法
+## 一键下载
 
-### 从这里开始
+| 系统 | 直接下载 |
+| --- | --- |
+| Windows 10 / 11 x64 | [安装版 EXE](https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-Windows-x64-Setup.exe) · [便携版 ZIP](https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-Windows-x64.zip) |
+| macOS 13+ · Apple 芯片（M 系列） | [下载 Apple 芯片版 DMG](https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-macOS-arm64.dmg) |
+| macOS 13+ · Intel | [下载 Intel 版 DMG](https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-macOS-x64.dmg) |
 
-[在此下载](https://github.com/findix/ArtStationDownloader/releases)
+桌面版无需安装 Python。Windows 便携版请先完整解压，再运行文件夹中的 EXE。macOS 请打开 DMG，将应用拖入“应用程序”。可在“关于本机”中确认芯片类型。
 
-### 如何下载
+发布包未使用商业代码签名证书，macOS 版未经 Apple 公证，系统可能显示安全提示。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt)。
 
-输入你希望下载的作者的主页地址，或者其用户名
+## 从源码运行
 
-如
+推荐 Python 3.12，最低 Python 3.10。在项目目录执行以下命令。Windows 下如果没有 `python` 命令，可以使用 `py`。
 
-`https://www.artstation.com/xrnothing` 或者 `xrnothing`
+```sh
+python -m pip install -r requirements.txt
+python src/ArtStationDownloader.py
+```
 
-然后点击 Download 按钮
+桌面版使用 PySide6，已包含在依赖中。只使用命令行时可安装 `requirements_cli.txt`。点击右上角的语言按钮即可切换简体中文和英文。
 
-你可以一次下载多位作者的作品
+![桌面版下载队列预览](./docs/desktop-zh.png)
 
-只需要在输入他们的 URL 或用户名时，在中间加入英文的","即可
+1. 在左侧输入作者名、主页或作品链接，用换行或中英文逗号分隔。也可以拖入 UTF-8 文本，或点击 **导入 TXT** 追加多个文件。空行和 `#` 后的注释会被忽略。
+2. 在右侧检查队列。程序会自动去重。双击无效项可以定位输入行，也可以点击 **保留有效项** 整理列表。使用撤销快捷键可恢复原文。
+3. 选择媒体类型、保存位置和目录结构。默认保存在主目录下的 `ArtStation` 文件夹中。
+4. 点击 **开始下载**。默认开启的 **浏览器模式** 会打开临时 Chrome 或 Edge 窗口。若出现验证，请在两分钟内手动完成，下载期间保持窗口打开。程序不会读取个人浏览器配置或导出 Cookie。
 
-或者，你也可以新建一个文本文件（.txt），每一行输入一位作者的信息。
-（允许使用 Python 风格的注释，即 # 后的内容会被忽略，空白符与空行同样也会被忽略）
+```text
+xrnothing
+https://www.artstation.com/artist_name/  # 作者主页
+https://www.artstation.com/artwork/PROJECT_ID
+```
 
-然后点击 Download txt 按钮选择文件即可。
+取消下载会停止安排新任务。等待网络响应的请求可能需要一段时间才能退出。用 **重试未完成项** 再次处理失败或取消的目标，已保存的有效文件会自动跳过。双击已完成项打开所在文件夹。可在 **查看日志** 中筛选错误并复制日志，分享前请检查路径等隐私信息。
 
-Type 下拉选单可以设置下载资源的类型, 你可以选择“只下载图片”、“只下载视频”以及“全部下载”
+| 快捷键 | 操作 |
+| --- | --- |
+| Ctrl + Enter | 开始下载 |
+| Ctrl + O | 导入 TXT |
+| Ctrl + L | 查看日志 |
+| Esc | 取消下载 |
 
-Path 输入框内是下载文件夹位置，你可以按需求设置。
+macOS 上用 ⌘ 代替 Ctrl。
 
-### Proxy
+## 命令行
 
-在 `config.ini` 配置文件中像这样设置代理信息(需要重启程序):
+```sh
+python src/ArtStationDownloader.py -u xrnothing other_artist -d ./ArtStation --browser
+python src/ArtStationDownloader.py -f artists.txt -t image -s USERNAME_BASED -d ./images --browser
+python src/ArtStationDownloader.py -u https://www.artstation.com/artwork/PROJECT_ID -t video -d ./videos --browser
+python src/ArtStationDownloader.py --help
+```
+
+- `-u` 和 `-f` 可以一起使用，`-d` 必填。命令行默认不启动浏览器。
+- `-t` 支持 `all`、`image`、`video`、`mview`，默认全部下载。
+- `-s` 支持按作者和作品分目录的 `TITLE_BASED`（默认）、按作者分目录的 `USERNAME_BASED` 和全部放在同一目录的 `ALL_IN_ONE`。
+- 退出码为 `0` 表示成功或文件已存在，`1` 表示出现错误或没有匹配内容，`2` 表示输入或配置错误，`130` 表示取消。
+
+## 支持范围
+
+| 内容 | 行为 |
+| --- | --- |
+| 图片 | 优先尝试 4K，遇到 403 或 404 再试作品提供的尺寸。根据文件内容识别图片格式。 |
+| 视频 | 支持 ArtStation 播放器公开的 MP4、WebM、MOV 直链，以及 YouTube 和 Vimeo 嵌入视频。外部视频通过 yt-dlp 选择可用的高画质 MP4。将 FFmpeg 加入 PATH 可合并分离的音视频流。部分 YouTube 视频还需要 Deno。外部平台可能要求登录或拒绝请求，本工具不导入账号凭据。 |
+| Marmoset | 提取公开播放器中的原始 `.mview` 文件，不转换为其他模型格式。 |
+| Marketplace | 仅尝试 `/marketplace/p/商品ID/名称` 页面上的公开预览。若链接已跳转到作者商店，请到商店确认商品状态。不会下载购买内容。 |
+| Learning | 不支持抓取课程视频。请在课程页面查看官方提供的离线选项和下载资源，详见 [ArtStation 条款第 9 节](https://www.artstation.com/tos)。 |
+
+## 网络和代理
+
+- **403** 可尝试开启 **浏览器模式** 或添加 `--browser`。请安装 Chrome、Edge 或 Chromium。若站点仍拒绝访问，请稍后再试。浏览器模式只用于作品列表、详情和播放器等页面，媒体文件独立请求。
+- **超时或连接被拒绝** 请先确认浏览器可以访问目标页面，再检查代理端口、防火墙、系统时间和证书。**429** 表示访问过于频繁，请稍后再试。
+- 可在界面的 **代理设置**、命令行的 `--proxy http://127.0.0.1:7890` 或工作目录的 `config.ini` 设置代理。命令行参数优先。切换语言、保存代理或开始下载时会保存当前输入和配置，代理地址以明文存储，请勿分享含凭据的配置文件。macOS 打包版配置位于 `~/Library/Application Support/ArtStationDownloader/config.ini`。
 
 ```ini
 [Proxy]
@@ -47,42 +91,16 @@ http = http://127.0.0.1:7890
 https = http://127.0.0.1:7890
 ```
 
-## 缺陷与反馈
+## 开发和打包
 
-如果在使用过程中发现任何错误、问题或是希望讨论，请使用 [Github Issues](https://github.com/findix/ArtStationDownloader/issues).
+```sh
+python -m pip install -r requirements_dev.txt
+python -m pytest -q
+python -m black --check src tests
+```
 
-非常欢迎提交 Pull requests！
+Windows 需要 Inno Setup 6，运行 `build.bat` 生成安装程序和便携版 ZIP。macOS 运行 `bash packaging/macos.sh` 生成当前架构的 DMG。
 
-## 打包
+欢迎提交 Issue 和 PR。反馈时请附版本、操作系统、公开示例链接和脱敏日志。
 
-需要 Pyinstaller.
-
-运行 `build.bat`
-
-## For macOS/Linux/Shell
-
-首先执行 `pip install -r requirements.txt` 安装依赖
-
-在 shell 中执行 `python ./src/ArtStationDownloader.py` 开启图形界面
-
-或者
-
-直接运行类似下面的命令:
-
-`python ./src/ArtStationDownloader.py -u username_of_artist other_username or_more -d where/you/what`
-
-您可以尝试输入 `python ./src/ArtStationDownloader.py --help` 查看更多用法
-
-## FAQ
-
-> ~~**为什么我在点击下载后报错 `[Error] [403 Forbidden] You are blocked by artstation`？**~~
-
-~~ArtStation 有一个 [验证码](https://zh.wikipedia.org/zh-hans/%E9%AA%8C%E8%AF%81%E7%A0%81) 系统 (由 Cloudflare 提供)。如果你无法证明你不是爬虫，就会被禁止访问，这个问题目前我还没有找到解决办法，如果您有方式解决，请告诉我。~~
-
-使用 [samarthshrivas](https://github.com/findix/ArtStationDownloader/issues/24#issuecomment-1124734529) 推荐的方式，这个问题已经解决了。
-
-## LICENSE
-
-MIT License
-
-Copyright (c) 2018 Sean Feng
+[MIT License](./LICENSE) © 2018 Sean Feng

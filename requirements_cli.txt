@@ -1,0 +1,4 @@
+beautifulsoup4>=4.12.3,<5
+requests[socks]>=2.32.5,<3
+yt-dlp[default]>=2025.11.12
+websockets>=15,<18

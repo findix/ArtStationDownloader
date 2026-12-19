@@ -1,0 +1,4 @@
+PySide6-Essentials==6.10.2
+pyinstaller==6.22.3
+yt-dlp==2026.12.12
+websockets==17.4

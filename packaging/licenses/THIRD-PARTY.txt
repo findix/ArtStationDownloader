@@ -1,0 +1,11 @@
+ArtStation Downloader uses the dynamically linked Qt 6, Qt for Python (PySide6)
+and Shiboken libraries under the GNU Lesser General Public License v3.
+Copyright The Qt Company Ltd. and other contributors. The libraries can be
+replaced with compatible builds. See the accompanying LGPL and GPL texts.
+Qt source: https://download.qt.io/archive/qt/6.10/6.10.2/submodules/
+Qt for Python source: https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.10.2
+Python: https://www.python.org/downloads/source/
+Python dependencies and their respective notices are listed in the licenses
+directory where supplied by the distributions. See requirements_cli.txt and
+requirements.txt in https://github.com/findix/ArtStationDownloader for the
+source dependencies. Chrome, Edge, FFmpeg and Deno are not part of this build.

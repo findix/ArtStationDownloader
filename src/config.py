@@ -1,77 +1,54 @@
-#!/usr/bin/python
-# -*- coding:utf-8 -*-
-# author: lingyue.wkl
-# desc: use to read ini
-# ---------------------
-# 2012-02-18 created
-# 2012-09-02 changed for class support
+"""Preserve settings from the Windows GUI and legacy [Paths] files."""
 
-# ---------------------
-
+from configparser import ConfigParser
+from pathlib import Path
 import sys
-import configparser
+from tempfile import NamedTemporaryFile
 
 
-class Config:
-    def __init__(self, path):
-        self.path = path
-        self.cf = configparser.ConfigParser()
-        self.cf.read(self.path)
+def settings_path():
+    if sys.platform == "darwin" and getattr(sys, "frozen", False):
+        return (
+            Path.home()
+            / "Library"
+            / "Application Support"
+            / "ArtStationDownloader"
+            / "config.ini"
+        )
+    return Path("config.ini")
 
-    def get(self, field, key):
-        result = ""
+
+def read_config(path=None):
+    path = path or settings_path()
+    config = ConfigParser(interpolation=None)
+    config.read(path, encoding="utf-8-sig")
+    if not config.has_section("Settings"):
+        config.add_section("Settings")
+    if not config.get("Settings", "root_path", fallback=""):
+        old = config.get("Paths", "root_path", fallback="")
+        if old:
+            config["Settings"]["root_path"] = old
+    return config
+
+
+def save_config(config, path=None):
+    path = path or settings_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as f:
+        temp = Path(f.name)
         try:
-            result = self.cf.get(field, key)
-        except:
-            result = ""
-        return result
-
-    def set(self, filed, key, value):
-        try:
-            self.cf.set(field, key, value)
-            self.cf.write(open(self.path, "w", encoding="utf-8"))
-        except:
-            return False
-        return True
+            config.write(f)
+            f.close()
+            temp.replace(path)
+        finally:
+            temp.unlink(missing_ok=True)
 
 
-def read_config(config_file_path, field, key):
-    cf = configparser.ConfigParser()
-    try:
-        cf.read(config_file_path)
-        if field in cf:
-            result = cf[field][key]
-        else:
-            return ""
-    except configparser.Error as e:
-        print(e)
-        return ""
-    return result
-
-
-def write_config(config_file_path, field, key, value):
-    cf = configparser.ConfigParser()
-    try:
-        cf.read(config_file_path)
-        if field not in cf:
-            cf.add_section(field)
-        cf[field][key] = value
-        cf.write(open(config_file_path, "w", encoding="utf-8"))
-    except configparser.Error as e:
-        print(e)
-        return False
-    return True
-
-
-if __name__ == "__main__":
-    if len(sys.argv) < 4:
-        sys.exit(1)
-
-    config_file_path = sys.argv[1]
-    field = sys.argv[2]
-    key = sys.argv[3]
-    if len(sys.argv) == 4:
-        print(read_config(config_file_path, field, key))
-    else:
-        value = sys.argv[4]
-        write_config(config_file_path, field, key, value)
+def proxies(config, override=None):
+    if override:
+        return {"http": override, "https": override}
+    return {
+        key: value
+        for key in ("http", "https")
+        if (value := config.get("Proxy", key, fallback="").strip())
+    }
