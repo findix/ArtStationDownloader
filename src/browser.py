@@ -15,7 +15,24 @@ import requests
 from websockets.exceptions import WebSocketException
 from websockets.sync.client import connect
 
-from http_client import Cancelled, DownloadError, check_destination, check_status
+from http_client import (
+    Cancelled,
+    DownloadError,
+    PROXY_MESSAGE,
+    REFUSED_MESSAGE,
+    TIMEOUT_MESSAGE,
+    check_destination,
+    check_status,
+)
+
+
+def navigation_error(code):
+    return {
+        "net::ERR_CONNECTION_TIMED_OUT": TIMEOUT_MESSAGE,
+        "net::ERR_TIMED_OUT": TIMEOUT_MESSAGE,
+        "net::ERR_CONNECTION_REFUSED": REFUSED_MESSAGE,
+        "net::ERR_PROXY_CONNECTION_FAILED": PROXY_MESSAGE,
+    }.get(code, "Browser unavailable. Check network and proxy settings")
 
 
 def executable():
@@ -162,7 +179,7 @@ class Browser:
     def navigate(self, url):
         deadline = monotonic() + 30
         navigate = self.send("Page.navigate", url=url)
-        frame = request = body = document = html = None
+        frame = pending = request = body = document = html = None
         metadata = urlsplit(url).path.endswith(".json")
         authenticated = set()
         while monotonic() < deadline:
@@ -178,7 +195,7 @@ class Browser:
                 "error" in message or message["result"].get("errorText")
             ):
                 raise DownloadError(
-                    "Browser unavailable. Check network and proxy settings"
+                    navigation_error(message.get("result", {}).get("errorText"))
                 )
             if document and message.get("id") == document:
                 root = message["result"]["root"]
@@ -214,6 +231,8 @@ class Browser:
                 and data["request"]["url"] == url
             ):
                 frame = data["frameId"]
+                # A refused connection can fail before responseReceived.
+                pending = data.get("requestId")
             elif (
                 method == "Network.responseReceived"
                 and frame
@@ -227,6 +246,7 @@ class Browser:
                     raise DownloadError("Unexpected browser redirect")
                 headers = {k.lower(): v for k, v in response["headers"].items()}
                 if headers.get("cf-mitigated") == "challenge":
+                    pending = None
                     if not self.verifying:
                         self.verifying = True
                         deadline = monotonic() + 120
@@ -254,10 +274,10 @@ class Browser:
                 body = self.send("Network.getResponseBody", requestId=request)
             elif (
                 method == "Network.loadingFailed"
-                and request
-                and data["requestId"] == request
+                and data.get("requestId")
+                and data["requestId"] in (pending, request)
             ):
-                raise DownloadError("Browser navigation failed")
+                raise DownloadError(navigation_error(data.get("errorText")))
         raise DownloadError(
             "Browser verification timed out"
             if self.verifying

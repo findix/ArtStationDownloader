@@ -35,9 +35,42 @@ def browser():
         "Network.requestWillBeSent",
         type="Document",
         request={"url": URL},
+        requestId="initial",
         frameId="main",
     )
     return page
+
+
+@pytest.mark.parametrize(
+    "code,expected",
+    [
+        ("net::ERR_CONNECTION_TIMED_OUT", "timed out"),
+        ("net::ERR_CONNECTION_REFUSED", "refused"),
+        ("net::ERR_PROXY_CONNECTION_FAILED", "Proxy connection failed"),
+        ("unrecognized secret", "Browser unavailable"),
+    ],
+)
+def test_navigation_error(browser, code, expected):
+    browser.socket.recv.side_effect = [
+        json.dumps({"id": 1, "result": {"errorText": code}})
+    ]
+    with pytest.raises(DownloadError, match=expected) as error:
+        browser.read(URL)
+    assert "secret" not in str(error.value)
+
+
+def test_connection_refused_before_response(browser):
+    browser.socket.recv.side_effect = [
+        browser.start_request,
+        event("Network.loadingFailed", requestId="other", errorText="unrelated"),
+        event(
+            "Network.loadingFailed",
+            requestId="initial",
+            errorText="net::ERR_CONNECTION_REFUSED",
+        ),
+    ]
+    with pytest.raises(DownloadError, match="refused"):
+        browser.read(URL)
 
 
 def test_manual_verification(browser):

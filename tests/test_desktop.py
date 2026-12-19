@@ -13,8 +13,8 @@ from PySide6.QtWidgets import QApplication
 from app import App
 from config import read_config
 from core import Core
-from http_client import HttpClient, DownloadError
-from tasks import preview, valid_proxy
+from http_client import HttpClient, DownloadError, REFUSED_MESSAGE, TIMEOUT_MESSAGE
+from tasks import hint, preview, valid_proxy
 
 
 @pytest.fixture(scope="module")
@@ -75,6 +75,12 @@ def test_preview_normalizes_deduplicates_and_keeps_line_numbers():
 )
 def test_proxy(value, expected):
     assert valid_proxy(value, True) == expected
+
+
+def test_connection_hints_are_distinct():
+    assert "超时" in hint(TIMEOUT_MESSAGE, True)
+    assert "连接被拒绝" in hint(REFUSED_MESSAGE, True)
+    assert hint(REFUSED_MESSAGE, False) == REFUSED_MESSAGE
 
 
 def test_import_review_language_and_clear(window, tmp_path):

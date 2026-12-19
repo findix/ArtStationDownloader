@@ -43,14 +43,25 @@ def check_destination(url, final):
             )
 
 
+TIMEOUT_MESSAGE = "Connection timed out. Check your network and proxy settings"
+REFUSED_MESSAGE = "Connection refused. Check the server and proxy address and port"
+PROXY_MESSAGE = "Proxy connection failed. Check proxy address and port"
+
+
 def network_error(exc):
     if isinstance(exc, requests.exceptions.SSLError):
         return "TLS verification failed. Check your clock, CA certificates and proxy"
     if isinstance(exc, requests.exceptions.ProxyError):
-        return "Proxy connection failed. Check proxy address and port"
-    if isinstance(exc, requests.Timeout) or "timed out" in str(exc).lower():
-        return "Connection timed out. Check your network and proxy settings"
+        return PROXY_MESSAGE
+    detail = str(exc).lower()
+    if isinstance(exc, requests.Timeout) or "timed out" in detail:
+        return TIMEOUT_MESSAGE
     if isinstance(exc, requests.ConnectionError):
+        # urllib3 wraps localized Windows errors. Never echo URLs or credentials.
+        if "[winerror 10060]" in detail:
+            return TIMEOUT_MESSAGE
+        if "[winerror 10061]" in detail or "connection refused" in detail:
+            return REFUSED_MESSAGE
         return "Connection failed. Check network, firewall and proxy settings"
     return f"Request failed ({type(exc).__name__})"
 
