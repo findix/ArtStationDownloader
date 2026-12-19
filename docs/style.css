@@ -62,26 +62,37 @@ h1 {
 }
 h1 span { color: var(--blue) }
 .hero p { margin: auto; padding-inline: 24px; color: var(--muted); font-size: clamp(17px, 1.5vw, 21px); text-wrap: balance }
-.actions { margin: 31px auto 52px; justify-content: center; gap: 14px }
+.actions { margin: 30px auto 16px; justify-content: center; gap: 14px }
 .actions a {
-  font-size: 16px;
-  font-weight: 600;
-  min-height: 52px;
-  gap: 10px;
-  padding: 0 24px;
-  background: white;
-  border: 1px solid #cfdaea;
+  width: 198px;
+  padding: 12px 18px;
+  gap: 14px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: left;
+  border: 1px solid var(--blue);
   border-radius: 12px;
-  box-shadow: 0 3px 7px #1738710c;
+  color: white;
+  background: linear-gradient(#3961f5, #284de0);
+  box-shadow: 0 5px 16px #3058ee38, inset 0 1px #ffffff32;
   transition: transform .18s, box-shadow .18s;
 }
-.actions svg { font-size: 21px }
-.actions .primary {
-  color: white;
-  background: linear-gradient(#3f68ff, #294fe7);
-  border-color: var(--blue);
-  box-shadow: 0 5px 16px #3058ee38, inset 0 1px #ffffff32;
+.actions small { display: block; margin-top: 3px; font-size: 13px; font-weight: 500 }
+.actions svg { font-size: 22px }
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 42px;
+  font-size: 14px;
+  font-weight: 550;
+  color: #273e68;
 }
+.links a { display: flex; align-items: center; gap: 6px }
+.links a:hover { text-decoration: underline; text-underline-offset: 3px }
+.links svg { font-size: 17px }
 .actions a:hover { transform: translateY(-2px); box-shadow: 0 6px 16px #1c44c932 }
 figure {
   width: min(68%, 960px);
@@ -168,10 +179,13 @@ footer > span { margin-right: auto }
   h1 { font-size: clamp(40px, 10.8vw, 54px); line-height: 1.04; margin-top: 12px }
   h1 span { display: block }
   .hero p { font-size: 16px; line-height: 1.45; max-width: 380px; color: var(--ink); text-shadow: 0 0 6px white, 0 0 12px white }
-  .actions { margin: 25px auto 38px; gap: 9px }
-  .actions a { font-size: 14px; padding-inline: 12px; min-height: 46px; gap: 6px }
-  .actions svg { font-size: 17px }
-  .long { display: none }
+  .actions .format { display: none }
+  .actions { align-items: stretch; margin: 22px auto 12px; width: 94%; gap: 7px }
+  .actions a { flex: 1; max-width: 170px; flex-direction: column; gap: 5px; text-align: center; font-size: 15px; padding: 10px 0 }
+  .actions svg { font-size: 18px }
+  .actions small { font-size: clamp(12px, 3vw, 13px) }
+  .links { width: fit-content; margin: 0 auto 30px; gap: 12px; font-size: 12px; background: #ffffffed; padding: 6px 10px; border-radius: 10px }
+  .links svg { font-size: 14px }
   figure { width: 91%; border-radius: 10px; box-shadow: 0 0 0 4px #ffffff70, 0 10px 24px #10276826 }
   figcaption { line-height: 26px; font-size: 10px }
   figcaption::before { width: 6px; height: 6px; left: 9px; box-shadow: 10px 0 #ffbe43, 20px 0 #35c854 }
@@ -185,8 +199,7 @@ footer > span { margin-right: auto }
 @media (max-width: 370px) {
   nav { gap: 6px }
   .brand { font-size: 14px }
-  .actions { flex-direction: column }
-  .actions a { width: 218px; justify-content: center }
+  .links { gap: 8px; font-size: 11px }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }

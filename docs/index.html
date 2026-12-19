@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ArtStation Downloader</title>
-  <meta name="description" content="Batch download images and videos from public ArtStation portfolios with a free, open-source desktop app and command-line tool.">
+  <meta name="description" content="Batch download images, videos and Marmoset files from public ArtStation portfolios. Download the free, open-source app for Windows and macOS.">
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="stylesheet" href="style.css">
@@ -36,19 +36,30 @@
     <section class="hero">
       <img class="logo" src="icon.png" width="96" height="96" alt="">
       <h1>ArtStation <span>Downloader</span></h1>
-      <p lang="en">Batch download images and videos from public ArtStation portfolios.</p>
-      <p lang="zh">批量下载 ArtStation 公开作品集中的图片和视频。</p>
+      <p lang="en">Batch download images, videos and Marmoset files from public ArtStation portfolios.</p>
+      <p lang="zh">批量下载 ArtStation 公开作品集中的图片、视频和 Marmoset 模型。</p>
       <div class="actions">
-        <a class="primary" href="https://github.com/findix/ArtStationDownloader/releases/latest">
-          <svg><use href="#download"/></svg><span lang="en">Download for Windows</span><span lang="zh">下载 Windows 版</span>
+        <a href="https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-Windows-x64-Setup.exe">
+          <svg aria-hidden="true"><use href="#download"/></svg>
+          <span>Windows<small>10 / 11 · x64<span class="format"> · EXE</span></small></span>
         </a>
-        <a href="https://github.com/findix/ArtStationDownloader">
-          <svg><use href="#github"/></svg><span lang="en"><span class="long">View on </span>GitHub</span><span lang="zh"><span class="long">查看 </span>GitHub</span>
+        <a href="https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-macOS-arm64.dmg">
+          <svg aria-hidden="true"><use href="#download"/></svg>
+          <span>macOS 13+<small><span lang="en">Apple silicon</span><span lang="zh">Apple 芯片</span><span class="format"> · DMG</span></small></span>
         </a>
+        <a href="https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-macOS-x64.dmg">
+          <svg aria-hidden="true"><use href="#download"/></svg>
+          <span>macOS 13+<small>Intel<span class="format"> · DMG</span></small></span>
+        </a>
+      </div>
+      <div class="links">
+        <a href="https://github.com/findix/ArtStationDownloader/releases/latest/download/ArtStationDownloader-Windows-x64.zip"><span lang="en">Windows portable ZIP</span><span lang="zh">Windows 便携版 ZIP</span></a>
+        <a href="https://github.com/findix/ArtStationDownloader/releases/latest"><span lang="en">Release notes</span><span lang="zh">更新日志</span></a>
+        <a href="https://github.com/findix/ArtStationDownloader"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
       </div>
       <figure>
         <figcaption>
-          <span lang="en">Desktop preview · Development version</span><span lang="zh">桌面版预览 · 开发中</span>
+          <span lang="en">Desktop app · Download queue</span><span lang="zh">桌面版 · 下载队列</span>
         </figcaption>
         <a href="desktop-en.png" lang="en"><img loading="lazy" src="desktop-en.png" width="1020" height="678" alt="Enlarge the desktop preview showing three items in the download queue"></a>
         <a href="desktop-zh.png" lang="zh"><img loading="lazy" src="desktop-zh.png" width="1020" height="678" alt="放大桌面版截图，查看下载队列中的三个任务"></a>
@@ -59,27 +70,32 @@
       <ol>
         <li>
           <h3 lang="en">Get the app</h3><h3 lang="zh">获取应用</h3>
-          <p lang="en">On Windows, open <a href="https://github.com/findix/ArtStationDownloader/releases/latest">Releases</a> and download the EXE or extract the ZIP. On macOS and Linux, <a href="https://github.com/findix/ArtStationDownloader#readme">run from source</a>.</p>
-          <p lang="zh">Windows 用户可在<a href="https://github.com/findix/ArtStationDownloader/releases/latest">发布页</a>下载 EXE 或解压 ZIP。macOS 和 Linux 用户可<a href="https://github.com/findix/ArtStationDownloader/blob/master/README-zh.md">从源码运行</a>。</p>
+          <p lang="en">On macOS 13 or later, open the DMG and drag the app to Applications. On Windows, run the installer or extract the entire ZIP. On Linux, <a href="https://github.com/findix/ArtStationDownloader#readme">run from source</a>.</p>
+          <p lang="zh">macOS 13 及以上版本请打开 DMG，将应用拖入“应用程序”。Windows 用户可运行安装程序或完整解压 ZIP。Linux 用户可<a href="https://github.com/findix/ArtStationDownloader/blob/master/README-zh.md">从源码运行</a>。</p>
         </li>
         <li>
-          <h3 lang="en">Add artists</h3><h3 lang="zh">添加作者</h3>
-          <p lang="en">Paste artist names or profile links, separated by commas. For longer lists, import a TXT file with one artist per line.</p>
-          <p lang="zh">粘贴作者名或主页链接，多位作者之间用英文逗号分隔。也可以导入 TXT 文件，每行一位作者。</p>
+          <h3 lang="en">Add artists or artworks</h3><h3 lang="zh">添加作者或作品</h3>
+          <p lang="en">Paste artist names, profile links or artwork URLs. For longer lists, drop a TXT file into the app and review the queue.</p>
+          <p lang="zh">粘贴作者名、主页或作品链接。处理较长的列表时，可以拖入 TXT 文件，然后检查下载队列。</p>
         </li>
         <li>
           <h3 lang="en">Save your files</h3><h3 lang="zh">保存作品</h3>
-          <p lang="en">Choose images, videos or both. Pick a destination folder and start the download. Only save work you have permission to download.</p>
-          <p lang="zh">选择图片、视频或全部类型，指定保存文件夹后开始下载。请只下载你有权保存的作品。</p>
+          <p lang="en">Choose a media type and destination folder, then start the download. Only save work you have permission to download.</p>
+          <p lang="zh">选择媒体类型和保存文件夹，然后开始下载。请只下载你有权保存的作品。</p>
         </li>
       </ol>
     </section>
     <section id="faq">
       <h2 lang="en">Frequently asked questions</h2><h2 lang="zh">常见问题</h2>
       <details>
-        <summary><span lang="en">Why does my app look different?</span><span lang="zh">为什么我的界面和截图不同？</span></summary>
-        <p lang="en">The preview shows the next desktop interface. The Windows release may have different controls and fewer media options.</p>
-        <p lang="zh">截图展示的是开发中的新版界面。当前 Windows 发布版的操作方式和支持的媒体类型可能有所不同。</p>
+        <summary><span lang="en">Which Mac download should I choose?</span><span lang="zh">我的 Mac 该下载哪个版本？</span></summary>
+        <p lang="en">Open the Apple menu and choose About This Mac. For an Apple M-series chip, choose Apple silicon. For an Intel processor, choose Intel. Both versions require macOS 13 or later.</p>
+        <p lang="zh">打开苹果菜单，选择“关于本机”。如果芯片是 Apple M 系列，请下载 Apple 芯片版。如果处理器是 Intel，请下载 Intel 版。两个版本均需要 macOS 13 或更高版本。</p>
+      </details>
+      <details>
+        <summary><span lang="en">Where can I verify my download?</span><span lang="zh">如何核对安装包？</span></summary>
+        <p lang="en">Compare the SHA-256 checksum of your download with the entry for the same filename in <a href="https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. Check the <a href="https://github.com/findix/ArtStationDownloader/releases/latest">release notes</a> for signing and notarization details.</p>
+        <p lang="zh">在 <a href="https://github.com/findix/ArtStationDownloader/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a> 中找到对应的文件名，核对安装包的 SHA-256 校验值。签名和公证情况请查看<a href="https://github.com/findix/ArtStationDownloader/releases/latest">发布说明</a>。</p>
       </details>
       <details>
         <summary><span lang="en">Can I use the command line?</span><span lang="zh">可以使用命令行吗？</span></summary>
