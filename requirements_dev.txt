@@ -1,4 +1,4 @@
 -r requirements.txt
-black>=24.3.0,<27
+black>=26.10.1,<27; python_version >= '3.11'
 pytest>=8,<10
 pyinstaller>=6.12,<7

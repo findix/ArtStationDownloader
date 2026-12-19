@@ -12,7 +12,7 @@ case "$arch" in
     x86_64) platform=x64 ;;
     *) exit 1 ;;
 esac
-lipo -verify_arch "$arch" "$binary"
+lipo "$binary" -verify_arch "$arch"
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"
 QT_QPA_PLATFORM=offscreen "$binary" --self-test
