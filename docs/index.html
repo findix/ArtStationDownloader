@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArtStation Downloader</title>
+  <meta name="description" content="Batch download images and videos from public ArtStation portfolios with a free, open-source desktop app and command-line tool.">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    const language = new URLSearchParams(location.search).get('lang') || navigator.language;
+    if (language.startsWith('zh')) document.documentElement.lang = 'zh-CN';
+  </script>
+</head>
+<body id="top">
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="github" viewBox="0 0 16 16">
+      <path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+    </symbol>
+  </svg>
+  <header>
+    <nav>
+      <a class="brand" href="#top"><img src="icon.png" alt="" width="38" height="38">ArtStation Downloader</a>
+      <a href="#start"><span lang="en">Quick start</span><span lang="zh">快速开始</span></a>
+      <a href="#faq"><span lang="en">FAQ</span><span lang="zh">常见问题</span></a>
+      <a lang="en" href="https://github.com/findix/ArtStationDownloader#readme">Documentation <svg><use href="#external"/></svg></a>
+      <a lang="zh" href="https://github.com/findix/ArtStationDownloader/blob/master/README-zh.md">使用文档 <svg><use href="#external"/></svg></a>
+      <a class="language" href="?lang=zh"><svg><use href="#globe"/></svg><span lang="en">中文</span><span lang="zh">English</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <img class="logo" src="icon.png" width="96" height="96" alt="">
+      <h1>ArtStation <span>Downloader</span></h1>
+      <p lang="en">Batch download images and videos from public ArtStation portfolios.</p>
+      <p lang="zh">批量下载 ArtStation 公开作品集中的图片和视频。</p>
+      <div class="actions">
+        <a class="primary" href="https://github.com/findix/ArtStationDownloader/releases/latest">
+          <svg><use href="#download"/></svg><span lang="en">Download for Windows</span><span lang="zh">下载 Windows 版</span>
+        </a>
+        <a href="https://github.com/findix/ArtStationDownloader">
+          <svg><use href="#github"/></svg><span lang="en"><span class="long">View on </span>GitHub</span><span lang="zh"><span class="long">查看 </span>GitHub</span>
+        </a>
+      </div>
+      <figure>
+        <figcaption>
+          <span lang="en">Desktop preview · Development version</span><span lang="zh">桌面版预览 · 开发中</span>
+        </figcaption>
+        <a href="desktop-en.png" lang="en"><img loading="lazy" src="desktop-en.png" width="1020" height="678" alt="Enlarge the desktop preview showing three items in the download queue"></a>
+        <a href="desktop-zh.png" lang="zh"><img loading="lazy" src="desktop-zh.png" width="1020" height="678" alt="放大桌面版截图，查看下载队列中的三个任务"></a>
+      </figure>
+    </section>
+    <section id="start">
+      <h2 lang="en">Quick start</h2><h2 lang="zh">快速开始</h2>
+      <ol>
+        <li>
+          <h3 lang="en">Get the app</h3><h3 lang="zh">获取应用</h3>
+          <p lang="en">On Windows, open <a href="https://github.com/findix/ArtStationDownloader/releases/latest">Releases</a> and download the EXE or extract the ZIP. On macOS and Linux, <a href="https://github.com/findix/ArtStationDownloader#readme">run from source</a>.</p>
+          <p lang="zh">Windows 用户可在<a href="https://github.com/findix/ArtStationDownloader/releases/latest">发布页</a>下载 EXE 或解压 ZIP。macOS 和 Linux 用户可<a href="https://github.com/findix/ArtStationDownloader/blob/master/README-zh.md">从源码运行</a>。</p>
+        </li>
+        <li>
+          <h3 lang="en">Add artists</h3><h3 lang="zh">添加作者</h3>
+          <p lang="en">Paste artist names or profile links, separated by commas. For longer lists, import a TXT file with one artist per line.</p>
+          <p lang="zh">粘贴作者名或主页链接，多位作者之间用英文逗号分隔。也可以导入 TXT 文件，每行一位作者。</p>
+        </li>
+        <li>
+          <h3 lang="en">Save your files</h3><h3 lang="zh">保存作品</h3>
+          <p lang="en">Choose images, videos or both. Pick a destination folder and start the download. Only save work you have permission to download.</p>
+          <p lang="zh">选择图片、视频或全部类型，指定保存文件夹后开始下载。请只下载你有权保存的作品。</p>
+        </li>
+      </ol>
+    </section>
+    <section id="faq">
+      <h2 lang="en">Frequently asked questions</h2><h2 lang="zh">常见问题</h2>
+      <details>
+        <summary><span lang="en">Why does my app look different?</span><span lang="zh">为什么我的界面和截图不同？</span></summary>
+        <p lang="en">The preview shows the next desktop interface. The Windows release may have different controls and fewer media options.</p>
+        <p lang="zh">截图展示的是开发中的新版界面。当前 Windows 发布版的操作方式和支持的媒体类型可能有所不同。</p>
+      </details>
+      <details>
+        <summary><span lang="en">Can I use the command line?</span><span lang="zh">可以使用命令行吗？</span></summary>
+        <p lang="en">Yes. After installing the dependencies, run <code>python src/ArtStationDownloader.py --help</code> from the project folder to see the available options.</p>
+        <p lang="zh">可以。安装依赖后，在项目目录运行 <code>python src/ArtStationDownloader.py --help</code> 查看可用参数。</p>
+      </details>
+      <details>
+        <summary><span lang="en">What if a download fails?</span><span lang="zh">下载失败了怎么办？</span></summary>
+        <p lang="en">Check that the portfolio opens in your browser and the media is public. If the problem persists, <a href="https://github.com/findix/ArtStationDownloader/issues">report an issue</a> with the public link, app version and error message. Remove private details first.</p>
+        <p lang="zh">先在浏览器中确认作品集可以访问，且媒体已公开。如果仍然失败，请在 <a href="https://github.com/findix/ArtStationDownloader/issues">GitHub Issues</a> 提供公开链接、程序版本和删除隐私信息后的报错内容。</p>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <span>© Sean Feng</span>
+    <a href="https://github.com/findix/ArtStationDownloader/blob/master/LICENSE">MIT License</a>
+    <a href="https://github.com/findix/ArtStationDownloader/issues"><span lang="en">Report an issue</span><span lang="zh">问题反馈</span> <svg><use href="#external"/></svg></a>
+  </footer>
+  <script>
+    const toggle = document.querySelector('.language');
+    const target = document.documentElement.lang === 'en' ? 'zh' : 'en';
+    function updateLanguageLink() {
+      toggle.href = '?lang=' + target + location.hash;
+    }
+    updateLanguageLink();
+    addEventListener('hashchange', updateLanguageLink);
+  </script>
+</body>
+</html>

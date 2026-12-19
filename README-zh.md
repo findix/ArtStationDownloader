@@ -1,4 +1,10 @@
-# ArtStation Downloader
+<p align="center">
+  <a href="https://findix.github.io/ArtStationDownloader/?lang=zh"><img src="./docs/icon.png" width="112" height="112" alt="ArtStation Downloader"></a>
+</p>
+
+<h1 align="center">ArtStation Downloader</h1>
+
+[项目主页](https://findix.github.io/ArtStationDownloader/?lang=zh) · [English](./README.md)
 
 ArtStation Downloader 是一个帮助你批量从[ArtStation](https://www.artstation.com/)网站下载图片和视频的小工具
 
